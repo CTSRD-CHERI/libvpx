@@ -207,6 +207,16 @@ sub filter {
   return @filtered;
 }
 
+sub filter_arm_archs {
+  my @filtered;
+  foreach my $arch (filter(@_)) {
+    # The assembly and intrinsics NEON implementations share HAVE_NEON.
+    my $feature = $arch eq "neon_asm" ? "NEON" : uc $arch;
+    push @filtered, $arch if vpx_config("HAVE_$feature") eq "yes";
+  }
+  return @filtered;
+}
+
 #
 # Helper functions for generating the arch specific RTCD files
 #
@@ -517,10 +527,10 @@ if ($opts{arch} eq 'x86') {
   }
   mips;
 } elsif ($opts{arch} =~ /armv7\w?/) {
-  @ALL_ARCHS = filter(qw/neon_asm neon/);
+  @ALL_ARCHS = filter_arm_archs(qw/neon_asm neon/);
   arm;
 } elsif ($opts{arch} eq 'armv8' || $opts{arch} eq 'arm64' ) {
-  @ALL_ARCHS = filter(qw/neon neon_dotprod neon_i8mm sve sve2/);
+  @ALL_ARCHS = filter_arm_archs(qw/neon neon_dotprod neon_i8mm sve sve2/);
   if (keys %required == 0) {
     @REQUIRES = filter(qw/neon/);
     &require(@REQUIRES);
