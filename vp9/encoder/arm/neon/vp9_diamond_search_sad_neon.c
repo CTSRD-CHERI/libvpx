@@ -51,6 +51,11 @@ int vp9_diamond_search_sad_neon(const MACROBLOCK *x,
                                 int search_param, int sad_per_bit, int *num00,
                                 const vp9_sad_fn_ptr_t *sad_fn_ptr,
                                 const MV *center_mv) {
+#if defined(__CHERI_PURE_CAPABILITY__)
+  return vp9_diamond_search_sad_c(x, cfg, ref_mv, start_mv_sad, best_mv,
+                                  search_param, sad_per_bit, num00,
+                                  sad_fn_ptr, center_mv);
+#else
   static const uint32_t data[4] = { 0, 1, 2, 3 };
   const uint32x4_t v_idx_d = vld1q_u32((const uint32_t *)data);
 
@@ -293,4 +298,5 @@ int vp9_diamond_search_sad_neon(const MACROBLOCK *x,
 
   *best_mv = bmv.as_mv;
   return best_sad;
+#endif
 }
